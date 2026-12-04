@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5efdf"><title>Dune · Behavior journal</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dune"><style>
+*{box-sizing:border-box}body{margin:0;color:#292d23;background:linear-gradient(130deg,#faf5e8,#e8dfc7 58%,#d1d9c6);font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:980px;margin:auto;padding:28px 20px 70px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #a6a68e;padding-bottom:15px}.brand,.eyebrow{font:bold 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em}.brand{display:flex;align-items:center;gap:10px}.mark{background:#374635;color:#fff4d4;border-radius:10px;font-size:20px;padding:2px 9px}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.04}h1{font-size:clamp(42px,8vw,82px);letter-spacing:-.055em;margin:28px 0 15px}h1 em{color:#536143}h2{font-size:32px;margin:6px 0 18px}.intro{margin:0 0 30px}.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}.panel{background:#fffaf0db;border:1px solid #fffdf6;border-radius:22px;box-shadow:0 8px 26px #3d39200d;padding:clamp(17px,3vw,30px)}button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #a6a790;border-radius:11px;background:#fffcf4;min-height:42px;padding:7px 12px}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #70531e}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0}.day{padding:0;min-height:41px;font-weight:650}.day[aria-pressed=true]{outline:2px solid #272e24;outline-offset:1px}.clean,.choice[aria-pressed=true]{background:#d6e5ca;color:#243f28}.slip,.choice.slipped[aria-pressed=true]{background:#efc9ae;color:#572812}.weekday{text-align:center;font-size:12px}.muted,small{color:#515743}aside label{display:block;margin:12px 0 4px}select,textarea,input{width:100%;border:1px solid #aaa992;border-radius:9px;padding:9px;background:#fffdf9}textarea{resize:vertical}.choice{flex:1}.metrics{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid #c2c1aa;padding-top:12px}.metrics b{display:block;font:32px Georgia}.feedback{min-height:24px}.secondary{font-size:14px}.footer{margin-top:16px}.footer p{margin:6px 0}#clear{margin-top:12px}button:disabled{opacity:.5;cursor:default}@media(max-width:700px){.layout{grid-template-columns:1fr}main{padding:15px 12px 48px}.grid{gap:4px}header{font-size:14px}}
+
+body{font-family:Arial,sans-serif;color:#261d10;background:linear-gradient(125deg,#e4cfaa,#bd9b65 48%,#79978c);background-attachment:fixed}
+h1{font:700 clamp(42px,6vw,58px)/1.1 Georgia,serif;letter-spacing:-.035em}h1 em{color:#493000}h2{font-weight:700;font-size:28px}.intro{font:italic 17px/1.6 Georgia,serif}
+.panel{background:#fff4d7cc;border:1px solid #796848;border-radius:24px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #fffdf5,0 7px 16px #5039161a}
+button,.day,select,input,textarea{background:#fff9ed;color:#382f21;border-color:#97876e}.day{min-height:44px}.day.clean,#clean[aria-pressed=true]{background:#c2d5a9;color:#203716;border-color:#647f49}.day.slip,#slip[aria-pressed=true]{background:#f2c9bd;color:#5a2319;border-color:#97594b}.day[aria-pressed=true]{outline:3px solid #392908;outline-offset:-3px}
+.metrics b{font:700 29px Arial;color:#493000}.brand .mark{background:#493000}.muted,small{color:#51452f}.choice{font-weight:700}summary{cursor:pointer;font-weight:700}details .row{justify-content:flex-start;margin:14px 0}.backup-msg:empty{display:none}label[hidden]{display:none}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.panel{background:#faf4e5;backdrop-filter:none}}
+</style>
+<main><header><span class="brand"><span class="mark" aria-hidden="true">∿</span>Dune / Behavior</span><span id="saveState" role="status">Saved on this device</span></header>
+<h1>Behavior <em>journal.</em></h1><p class="intro">Track Dune one day at a time. Choose a day to log what happened.</p>
+<div class="layout"><section class="panel"><div class="eyebrow">Dune · Calendar</div><h2 id="period"></h2><div class="row"><button id="prev" aria-label="Previous month">‹</button><button id="now">Today</button><button id="next" aria-label="Next month">›</button></div><div class="grid" id="grid" aria-label="Behavior calendar"></div><div class="metrics" id="metrics"></div></section>
+<aside class="panel"><div class="eyebrow">Daily check-in</div><h2 id="selected"></h2><div class="row"><button id="clean" class="choice">✓ Brick</button><button id="slip" class="choice slipped">× Broke</button></div><div id="fields" hidden><label id="countLabel">Occurrences<input id="count" type="number" min="1" max="99"></label><label>Trigger<select id="trigger"></select></label><label>What helped?<select id="coping"></select></label><label>Reflection<textarea id="notes" rows="2" placeholder="What did you notice?"></textarea></label><button id="clear" class="secondary">Clear this day</button></div><button id="undo" disabled>Undo last change</button><p id="dayStatus" class="muted feedback" aria-live="polite"></p></aside></div>
+<section class="panel footer"><div class="eyebrow">Weekly reflection</div><p id="review"></p></section><details class="panel footer"><summary>Settings &amp; backup</summary><p>Entries save automatically in this browser. Export a copy to keep or move to another device.</p><div class="row"><button id="backup">Export backup</button><button id="restore">Import backup</button></div><input hidden type="file" id="file" accept=".json,application/json"><p class="backup-msg" id="message" role="status"></p><hr><h3>Private GitHub backup</h3><p>Connect once per device to save edits to your private dune-journal-backups repository. Each device keeps its own backup file.</p>
+<p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a> for only dune-journal-backups with Contents read and write.</p>
+<label>GitHub token<input type="password" id="gitToken" autocomplete="off"></label>
+<button id="connectGit">Connect and remember on this device</button> <button id="disconnectGit" hidden>Disconnect</button>
+<p id="gitStatus" role="status"></p></details></main>
+<script>
+const byId=id=>document.getElementById(id);
+const key='dune.behavior.demo.v1';let records={};
+try{records=JSON.parse(localStorage.getItem(key)||'{}')}catch{byId('saveState').textContent='Storage unavailable'}
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const dates=Array.from({length:30},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i-29);return dateKey(d)});
+const today=dates[29];let selected=today,monthOffset=0,previous=null;
+let lastSaved=JSON.stringify(records);
+function calendarDates(){
+  if(!monthOffset)return dates;
+  const start=new Date(today+'T12:00:00');start.setDate(1);start.setMonth(start.getMonth()+monthOffset);
+  const end=new Date(start);end.setMonth(end.getMonth()+1,0);
+  return Array.from({length:end.getDate()},(_,i)=>{const d=new Date(start);d.setDate(i+1);return dateKey(d)});
+}
+function moveMonth(offset){monthOffset=offset;selected=offset?calendarDates()[0]:today;render()}
+byId('prev').onclick=()=>moveMonth(monthOffset-1);
+byId('next').onclick=()=>moveMonth(Math.min(0,monthOffset+1));
+byId('now').onclick=()=>moveMonth(0);
+byId('undo').onclick=()=>{if(previous===null)return;records=JSON.parse(previous);previous=null;lastSaved=JSON.stringify(records);save();render()};
+
+const date=s=>new Date(s+'T12:00:00');const fmt=(s,opts)=>date(s).toLocaleDateString('en-GB',opts);
+const triggers=['stress','boredom','fatigue','loneliness','phone-nearby','late-evening','post-shift','after-meal','social-media','unstructured-time'];
+const coping=['walk','wudu + salah','water','breathing 4-7-8','put phone away','switch task','sleep early','call family'];
+for(const [id,items] of [['trigger',triggers],['coping',coping]]){byId(id).add(new Option('Optional',''));for(const item of items)byId(id).add(new Option(item,item))}
+function save(){const next=JSON.stringify(records);if(lastSaved!==next){previous=lastSaved;lastSaved=next}byId('undo').disabled=previous===null;try{localStorage.setItem(key,JSON.stringify(records));queueGitBackup();byId('saveState').textContent='Saved on this device'}catch{byId('saveState').textContent='Could not save on this device'}}
+function render(){const visible=calendarDates();byId('next').disabled=!monthOffset;const r=records[selected];byId('grid').replaceChildren();for(const name of ['M','T','W','T','F','S','S']){const el=document.createElement('span');el.className='weekday';el.textContent=name;byId('grid').append(el)}
+for(let i=0;i<(date(visible[0]).getDay()+6)%7;i++)byId('grid').append(document.createElement('span'));
+for(const day of visible){const b=document.createElement('button'),status=records[day]?.status;b.className='day '+(status||'');b.textContent=Number(day.slice(-2))+(status==='clean'?' ✓':status==='slip'?' ×':'');b.setAttribute('aria-pressed',String(day===selected));b.setAttribute('aria-label',day+' '+({clean:'Brick',slip:'Broke'}[status]||'unmarked'));b.onclick=()=>{selected=day;render();byId('clean').focus({preventScroll:true})};byId('grid').append(b)}
+byId('period').textContent=monthOffset?fmt(visible[0],{month:'long',year:'numeric'}):fmt(dates[0],{day:'numeric',month:'short'})+' – '+fmt(today,{day:'numeric',month:'short'});byId('selected').textContent=fmt(selected,{day:'numeric',month:'long'});byId('fields').hidden=!r;byId('countLabel').hidden=r?.status!=='slip';for(const s of ['clean','slip'])byId(s).setAttribute('aria-pressed',String(r?.status===s));byId('dayStatus').textContent=r?'Day marked '+(r.status==='clean'?'Brick.':'Broke.'):'No check-in for this day.';
+byId('count').value=r?.frequency||1;for(const f of ['trigger','coping','notes'])byId(f).value=r?.[f]||'';
+const logged=visible.map(k=>records[k]).filter(Boolean);const slips=logged.filter(r=>r.status==='slip');byId('metrics').innerHTML=[[logged.length-slips.length,'Brick days'],[slips.length,'Broke days'],[slips.reduce((a,r)=>a+r.frequency,0),'Occurrences']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('');
+const week=dates.slice(-7).map(k=>records[k]).filter(Boolean),counts=new Map();for(const e of week)if(e.trigger)counts.set(e.trigger,(counts.get(e.trigger)||0)+1);const top=[...counts].sort((a,b)=>b[1]-a[1])[0];byId('review').textContent=week.length+' of the last 7 days logged.'+(top?' Most logged trigger: '+top[0]+' ('+top[1]+').':'')}
+for(const s of ['clean','slip'])byId(s).onclick=()=>{records[selected]={...records[selected],status:s,frequency:s==='clean'?0:records[selected]?.frequency||1};save();render()};
+for(const f of ['trigger','coping','notes'])byId(f).oninput=e=>{records[selected][f]=e.target.value;save();if(f!=='notes')render()};
+byId('count').oninput=e=>{const value=e.target.valueAsNumber;if(Number.isInteger(value)&&value>=1&&value<=99){records[selected].frequency=value;save();render()}};
+byId('count').onchange=e=>{records[selected].frequency=Math.max(1,Math.min(99,parseInt(e.target.value)||1));save();render()};byId('clear').onclick=()=>{if(confirm('Clear the check-in and reflection for this day?')){delete records[selected];save();render()}};render();
+
+const backupType='dune-behavior';
+byId('backup').onclick=()=>{
+  const payload={app:backupType,version:1,records};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='dune-behavior-'+today+'.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+byId('restore').onclick=()=>byId('file').click();
+byId('file').onchange=async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.app!==backupType||data.version!==1||!data.records||typeof data.records!=='object'||Array.isArray(data.records))throw Error();
+    const entries=Object.entries(data.records);
+    for(const [day,r] of entries){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||dateKey(date(day))!==day||!r||!['clean','slip'].includes(r.status)||!Number.isInteger(r.frequency)||r.frequency<(r.status==='clean'?0:1)||r.frequency>99||['trigger','coping','notes'].some(f=>r[f]!=null&&typeof r[f]!=='string'))throw Error();
+    }
+    const conflicts=entries.filter(([day,r])=>records[day]&&JSON.stringify(records[day])!==JSON.stringify(r)).length;
+    if(conflicts&&!confirm('Replace '+conflicts+' overlapping check-ins with the backup versions?'))return;
+    const merged={...records,...data.records};
+    try{localStorage.setItem(key,JSON.stringify(merged))}catch{byId('message').textContent='Could not save this backup on this device.';return}
+    records=merged;save();render();byId('saveState').textContent='Saved on this device';byId('message').textContent='Backup imported.';
+  }catch{byId('message').textContent='Choose a valid Dune Behavior backup.'}finally{event.target.value=''}
+};
+</script><script src="./backup.js"></script></html>
