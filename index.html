@@ -17,7 +17,7 @@ button,.day,select,input,textarea{background:#fff9ed;color:#382f21;border-color:
 <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a> for only dune-journal-backups with Contents read and write.</p>
 <label>GitHub token<input type="password" id="gitToken" autocomplete="off"></label>
 <button id="connectGit">Connect and remember on this device</button> <button id="disconnectGit" hidden>Disconnect</button>
-<p id="gitStatus" role="status"></p></details></main>
+<button id="retryGit" hidden>Retry backup</button><p id="gitStatus" role="status"></p></details></main>
 <script>
 const byId=id=>document.getElementById(id);
 const key='dune.behavior.demo.v1';let records={};
@@ -27,7 +27,6 @@ const dates=Array.from({length:30},(_,i)=>{const d=new Date();d.setHours(12,0,0,
 const today=dates[29];let selected=today,monthOffset=0,previous=null;
 let lastSaved=JSON.stringify(records);
 function calendarDates(){
-  if(!monthOffset)return dates;
   const start=new Date(today+'T12:00:00');start.setDate(1);start.setMonth(start.getMonth()+monthOffset);
   const end=new Date(start);end.setMonth(end.getMonth()+1,0);
   return Array.from({length:end.getDate()},(_,i)=>{const d=new Date(start);d.setDate(i+1);return dateKey(d)});
@@ -45,8 +44,8 @@ for(const [id,items] of [['trigger',triggers],['coping',coping]]){byId(id).add(n
 function save(){const next=JSON.stringify(records);if(lastSaved!==next){previous=lastSaved;lastSaved=next}byId('undo').disabled=previous===null;try{localStorage.setItem(key,JSON.stringify(records));queueGitBackup();byId('saveState').textContent='Saved on this device'}catch{byId('saveState').textContent='Could not save on this device'}}
 function render(){const visible=calendarDates();byId('next').disabled=!monthOffset;const r=records[selected];byId('grid').replaceChildren();for(const name of ['M','T','W','T','F','S','S']){const el=document.createElement('span');el.className='weekday';el.textContent=name;byId('grid').append(el)}
 for(let i=0;i<(date(visible[0]).getDay()+6)%7;i++)byId('grid').append(document.createElement('span'));
-for(const day of visible){const b=document.createElement('button'),status=records[day]?.status;b.className='day '+(status||'');b.textContent=Number(day.slice(-2))+(status==='clean'?' ✓':status==='slip'?' ×':'');b.setAttribute('aria-pressed',String(day===selected));b.setAttribute('aria-label',day+' '+({clean:'Brick',slip:'Broke'}[status]||'unmarked'));b.onclick=()=>{selected=day;render();byId('clean').focus({preventScroll:true})};byId('grid').append(b)}
-byId('period').textContent=monthOffset?fmt(visible[0],{month:'long',year:'numeric'}):fmt(dates[0],{day:'numeric',month:'short'})+' – '+fmt(today,{day:'numeric',month:'short'});byId('selected').textContent=fmt(selected,{day:'numeric',month:'long'});byId('fields').hidden=!r;byId('countLabel').hidden=r?.status!=='slip';for(const s of ['clean','slip'])byId(s).setAttribute('aria-pressed',String(r?.status===s));byId('dayStatus').textContent=r?'Day marked '+(r.status==='clean'?'Brick.':'Broke.'):'No check-in for this day.';
+for(const day of visible){const b=document.createElement('button'),status=records[day]?.status;b.disabled=day>today;b.className='day '+(status||'');b.textContent=Number(day.slice(-2))+(status==='clean'?' ✓':status==='slip'?' ×':'');b.setAttribute('aria-pressed',String(day===selected));b.setAttribute('aria-label',day+' '+({clean:'Brick',slip:'Broke'}[status]||'unmarked'));b.onclick=()=>{selected=day;render();byId('clean').focus({preventScroll:true})};byId('grid').append(b)}
+byId('period').textContent=fmt(visible[0],{month:'long',year:'numeric'});byId('selected').textContent=fmt(selected,{day:'numeric',month:'long'});byId('fields').hidden=!r;byId('countLabel').hidden=r?.status!=='slip';for(const s of ['clean','slip'])byId(s).setAttribute('aria-pressed',String(r?.status===s));byId('dayStatus').textContent=r?'Day marked '+(r.status==='clean'?'Brick.':'Broke.'):'No check-in for this day.';
 byId('count').value=r?.frequency||1;for(const f of ['trigger','coping','notes'])byId(f).value=r?.[f]||'';
 const logged=visible.map(k=>records[k]).filter(Boolean);const slips=logged.filter(r=>r.status==='slip');byId('metrics').innerHTML=[[logged.length-slips.length,'Brick days'],[slips.length,'Broke days'],[slips.reduce((a,r)=>a+r.frequency,0),'Occurrences']].map(([n,label])=>'<div><b>'+n+'</b>'+label+'</div>').join('');
 const week=dates.slice(-7).map(k=>records[k]).filter(Boolean),counts=new Map();for(const e of week)if(e.trigger)counts.set(e.trigger,(counts.get(e.trigger)||0)+1);const top=[...counts].sort((a,b)=>b[1]-a[1])[0];byId('review').textContent=week.length+' of the last 7 days logged.'+(top?' Most logged trigger: '+top[0]+' ('+top[1]+').':'')}
